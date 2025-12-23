@@ -22,6 +22,39 @@ public class Task03Main {
             Comparator<? super T> order,
             BiConsumer<? super T, ? super T> minMaxConsumer) {
 
-        // your implementation here
+        if (stream == null || order == null || minMaxConsumer == null) {
+            throw new NullPointerException("Arguments must not be null");
+        }
+
+        class MinMaxHolder {
+            T min;
+            T max;
+            boolean initialized = false;
+
+            void update(T element) {
+                if (!initialized) {
+                    min = element;
+                    max = element;
+                    initialized = true;
+                } else {
+                    if (order.compare(element, min) < 0) {
+                        min = element;
+                    }
+                    if (order.compare(element, max) > 0) {
+                        max = element;
+                    }
+                }
+            }
+        }
+
+        MinMaxHolder holder = new MinMaxHolder();
+
+        stream.forEach(holder::update);
+
+        if (holder.initialized) {
+            minMaxConsumer.accept(holder.min, holder.max);
+        } else {
+            minMaxConsumer.accept(null, null);
+        }
     }
 }
